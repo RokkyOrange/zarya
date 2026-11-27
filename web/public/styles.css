@@ -91,6 +91,7 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line
 .bar-row span { line-height: 1.3; }
 .bar { display: flex; height: 14px; background: var(--line); border-radius: 99px; overflow: hidden; }
 .bar i { display: block; height: 100%; }
+.pie { width: 140px; height: 140px; border-radius: 50%; margin: 8px 0; }
 .bar i.free { background: var(--green-2); }
 .bar i.busy { background: var(--clay); }
 .form-row, .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }

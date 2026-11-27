@@ -16,6 +16,7 @@ docker exec zarya-pg psql -U postgres -d zarya -v ON_ERROR_STOP=1 -f /db/02_seed
 docker exec zarya-pg psql -U postgres -d zarya -v ON_ERROR_STOP=1 -f /db/03_demo.sql
 docker exec zarya-pg psql -U postgres -d zarya -v ON_ERROR_STOP=1 -f /db/04_api.sql
 docker exec zarya-pg psql -U postgres -d zarya -v ON_ERROR_STOP=1 -f /db/05_crud.sql
+docker exec zarya-pg psql -U postgres -d zarya -v ON_ERROR_STOP=1 -f /db/06_reports.sql
 ```
 
 Скрипты рассчитаны на пустую базу. Если контейнер уже заполнен, перед повтором выполните `docker compose down` и снова `docker compose up -d`.

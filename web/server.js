@@ -25,7 +25,7 @@ const sessions = new Map();
 
 function createApp() {
   const app = express();
-  app.use(express.json({ limit: "1mb" }));
+  app.use(express.json({ limit: "8mb" }));
   app.use(express.static(path.join(__dirname, "public")));
 
   app.get("/api/health", async (_req, res) => {
@@ -86,11 +86,11 @@ function createApp() {
     try {
       const rows = await withUser(req.sessionUser, (db) =>
         db.query(
-          `SELECT theme, date_format, page_size, saved_filter
+          `SELECT theme, date_format, page_size, saved_filter, lang
            FROM user_settings WHERE user_id = app_user_id()`
         )
       );
-      res.json(rows.rows[0] || { theme: "light", date_format: "DD.MM.YYYY", page_size: 20, saved_filter: "" });
+      res.json(rows.rows[0] || { theme: "light", date_format: "DD.MM.YYYY", page_size: 20, saved_filter: "", lang: "ru" });
     } catch (err) {
       next(err);
     }
@@ -102,19 +102,21 @@ function createApp() {
       const dateFormat = req.body.date_format === "YYYY-MM-DD" ? "YYYY-MM-DD" : "DD.MM.YYYY";
       const pageSize = [10, 20, 50].includes(Number(req.body.page_size)) ? Number(req.body.page_size) : 20;
       const savedFilter = String(req.body.saved_filter || "").slice(0, 80);
+      const lang = req.body.lang === "en" ? "en" : "ru";
       await withUser(req.sessionUser, (db) =>
         db.query(
-          `INSERT INTO user_settings (user_id, theme, date_format, page_size, saved_filter)
-           VALUES (app_user_id(), $1, $2, $3, $4)
+          `INSERT INTO user_settings (user_id, theme, date_format, page_size, saved_filter, lang)
+           VALUES (app_user_id(), $1, $2, $3, $4, $5)
            ON CONFLICT (user_id) DO UPDATE
            SET theme = EXCLUDED.theme,
                date_format = EXCLUDED.date_format,
                page_size = EXCLUDED.page_size,
-               saved_filter = EXCLUDED.saved_filter`,
-          [theme, dateFormat, pageSize, savedFilter]
+               saved_filter = EXCLUDED.saved_filter,
+               lang = EXCLUDED.lang`,
+          [theme, dateFormat, pageSize, savedFilter, lang]
         )
       );
-      res.json({ theme, date_format: dateFormat, page_size: pageSize, saved_filter: savedFilter });
+      res.json({ theme, date_format: dateFormat, page_size: pageSize, saved_filter: savedFilter, lang });
     } catch (err) {
       next(err);
     }
@@ -434,11 +436,20 @@ function createApp() {
     }
   });
 
+  app.get("/api/beds/status", auth, allow("head", "reception"), async (req, res, next) => {
+    try {
+      const rows = await withUser(req.sessionUser, (db) => db.query("SELECT * FROM bed_status_counts()"));
+      res.json(rows.rows);
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.get("/api/audit", auth, allow("admin_db"), async (req, res, next) => {
     try {
       const rows = await withUser(req.sessionUser, (db) =>
         db.query(
-          `SELECT a.id, a.happened_at, a.entity, a.entity_id, a.action, u.login
+          `SELECT a.id, a.happened_at, a.entity, a.entity_id, a.action, a.client_ip, u.login
            FROM audit_log a
            LEFT JOIN users u ON u.id = a.user_id
            ORDER BY a.id DESC
@@ -446,6 +457,24 @@ function createApp() {
         )
       );
       res.json(rows.rows);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get("/api/audit.csv", auth, allow("admin_db"), async (req, res, next) => {
+    try {
+      const rows = await withUser(req.sessionUser, (db) =>
+        db.query(
+          `SELECT a.happened_at, u.login, a.entity, a.entity_id, a.action, a.client_ip, a.user_agent
+           FROM audit_log a
+           LEFT JOIN users u ON u.id = a.user_id
+           ORDER BY a.id DESC
+           LIMIT 500`
+        )
+      );
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.send(toCsv(rows.rows));
     } catch (err) {
       next(err);
     }
@@ -504,6 +533,8 @@ function auth(req, res, next) {
     res.status(401).json({ error: "Нужен вход" });
     return;
   }
+  user.ip = req.socket?.remoteAddress || "";
+  user.ua = String(req.get("user-agent") || "").slice(0, 200);
   req.sessionUser = user;
   next();
 }
@@ -523,7 +554,10 @@ async function withUser(user, fn) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    await client.query("SELECT set_config('app.user_id', $1, true)", [String(user.userId)]);
+    await client.query(
+      "SELECT set_config('app.user_id', $1, true), set_config('app.client_ip', $2, true), set_config('app.user_agent', $3, true)",
+      [String(user.userId), user.ip || "", user.ua || ""]
+    );
     await client.query(`SET LOCAL ROLE ${pgRole}`);
     const result = await fn(client);
     await client.query("COMMIT");

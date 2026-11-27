@@ -14,6 +14,19 @@ paths:
           description: Сессия в cookie zarya_sid
         "401":
           description: Неверная пара
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [login, password]
+              properties:
+                login: { type: string, example: belova }
+                password: { type: string, example: Zarya-2026 }
+            example:
+              login: belova
+              password: Zarya-2026
   /api/patients:
     get:
       summary: Карты, которые видит текущая роль
@@ -40,6 +53,22 @@ paths:
   /api/births:
     post:
       summary: Роды и новорожденный одной операцией
+  /api/beds/status:
+    get:
+      summary: Число коек по статусам. Заведующая и ресепшн
+      responses:
+        "200":
+          description: free, occupied, sanitation
+        "403":
+          description: Роль не допущена
+  /api/audit.csv:
+    get:
+      summary: Журнал аудита в CSV, только админ БД
+      responses:
+        "200":
+          description: CSV
+        "403":
+          description: Роль не допущена
   /api/summary:
     get:
       summary: Сводка за период, только зав. отделения

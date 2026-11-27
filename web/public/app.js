@@ -1,8 +1,9 @@
 const state = {
   user: null,
-  settings: { theme: "light", date_format: "DD.MM.YYYY", page_size: 20, saved_filter: "" },
+  settings: { theme: "light", date_format: "DD.MM.YYYY", page_size: 20, saved_filter: "", lang: "ru" },
   tab: "",
   query: "",
+  page: 0,
 };
 
 const tabsByRole = {
@@ -59,6 +60,7 @@ $("open-settings").addEventListener("click", () => {
   form.date_format.value = state.settings.date_format;
   form.page_size.value = String(state.settings.page_size);
   form.saved_filter.value = state.settings.saved_filter || "";
+  form.lang.value = state.settings.lang || "ru";
   $("settings").showModal();
 });
 
@@ -80,6 +82,7 @@ $("settings-form").addEventListener("submit", async (event) => {
 
 $("search").addEventListener("input", (event) => {
   state.query = event.target.value.trim().toLowerCase();
+  state.page = 0;
   render();
 });
 
@@ -127,6 +130,7 @@ async function boot(user) {
 
 function applySettings() {
   document.body.dataset.theme = state.settings.theme || "light";
+  document.documentElement.lang = state.settings.lang === "en" ? "en" : "ru";
 }
 
 function drawNav() {
@@ -134,10 +138,11 @@ function drawNav() {
     ...tabsByRole[state.user.role].map(([id, label]) => {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = label;
+      button.textContent = labelOf(label);
       button.setAttribute("aria-current", id === state.tab ? "page" : "false");
       button.addEventListener("click", () => {
         state.tab = id;
+        state.page = 0;
         drawNav();
         render();
       });
@@ -150,6 +155,7 @@ function activateTab(index) {
   const tabs = tabsByRole[state.user?.role] || [];
   if (!tabs[index]) return;
   state.tab = tabs[index][0];
+  state.page = 0;
   drawNav();
   render();
 }
@@ -184,7 +190,7 @@ const views = {
       });
       wrap.append(form);
     }
-    wrap.append(tablePanel("Открытые пребывания", ["Пациент", "Отделение", "Койка", "Поступил"], filterRows(stays).slice(0, pageSize()).map((stay) => [
+    wrap.append(tablePanel("Открытые пребывания", ["Пациент", "Отделение", "Койка", "Поступил"], filterRows(stays).map((stay) => [
       stay.patient_name, stay.department_name, `${stay.ward_number}/${stay.bed_number}`, fmt(stay.admitted_at),
     ]), stayActions(stays)));
     return wrap;
@@ -249,7 +255,7 @@ const views = {
     tools.append(exp, file, sortSelect);
     wrap.append(tools);
     if (state.user.role === "reception" && rows.length) wrap.append(patientForm(rows));
-    wrap.append(tablePanel("Карты", ["ФИО", "Дата рождения", "Полис", "Срок", "Группа крови"], filterRows(rows).slice(0, pageSize()).map((item) => [
+    wrap.append(tablePanel("Карты", ["ФИО", "Дата рождения", "Полис", "Срок", "Группа крови"], filterRows(rows).map((item) => [
       item.full_name, fmt(item.birth_date), item.oms_policy, item.gestational_weeks ?? "—", item.blood_group || "—",
     ])));
     return wrap;
@@ -307,12 +313,15 @@ const views = {
     const exp = document.createElement("button");
     exp.type = "button";
     exp.dataset.export = "1";
-    exp.textContent = "Экспорт CSV";
+    exp.textContent = labelOf("Экспорт CSV");
     exp.addEventListener("click", () => { window.location = `/api/summary.csv?from=${fromValue}&to=${toValue}`; });
-    tools.append(exp);
+    const png = document.createElement("button");
+    png.type = "button";
+    png.textContent = labelOf("Экспорт PNG");
+    tools.append(exp, png);
     const chart = document.createElement("section");
     chart.className = "panel";
-    chart.innerHTML = `<h2>Загрузка за период</h2><p class="muted">${fmt(fromValue)} — ${fmt(toValue)}. Свободные койки зеленые, занятые терракотовые.</p>`;
+    chart.innerHTML = `<h2>${labelOf("Управленческий отчет: загрузка коек")}</h2><p class="muted">${fmt(fromValue)} — ${fmt(toValue)}. ${labelOf("Свободные койки зеленые, занятые терракотовые.")}</p>`;
     const bars = document.createElement("div");
     bars.className = "bars";
     const maxBeds = Math.max(1, ...rows.map((row) => Number(row.free_beds) + Number(row.occupied_beds)));
@@ -323,12 +332,16 @@ const views = {
       bars.append(line);
     }
     chart.append(bars);
+    const counts = await api("/api/beds/status");
+    const pie = pieChart(labelOf("Операционный отчет: койки по статусам"), counts);
+    png.addEventListener("click", () => downloadReportPng(rows, counts, fromValue, toValue));
     wrap.append(
       tools,
       chart,
-      barChart("Открытые пребывания", rows, (row) => Number(row.active_stays), "busy"),
-      barChart("Роды за период", rows, (row) => Number(row.births_in_period), "free"),
-      tablePanel("Цифры", ["Отделение", "Свободно", "Занято", "Открытые", "Роды за период"], rows.map((row) => [
+      barChart(labelOf("Управленческий отчет: открытые пребывания"), rows, (row) => Number(row.active_stays), "busy"),
+      barChart(labelOf("Управленческий отчет: роды за период"), rows, (row) => Number(row.births_in_period), "free"),
+      pie,
+      tablePanel(labelOf("Цифры"), [labelOf("Отделение"), labelOf("Свободно"), labelOf("Занято"), labelOf("Открытые"), labelOf("Роды за период")], rows.map((row) => [
         row.department_name, row.free_beds, row.occupied_beds, row.active_stays, row.births_in_period,
       ])),
     );
@@ -336,7 +349,7 @@ const views = {
   },
   async shifts() {
     const rows = await api("/api/shifts");
-    return tablePanel("Смены", ["Сотрудник", "Отделение", "Начало", "Конец"], filterRows(rows).slice(0, pageSize()).map((row) => [
+    return tablePanel(labelOf("Операционный отчет: смены"), [labelOf("Сотрудник"), labelOf("Отделение"), labelOf("Начало"), labelOf("Конец")], filterRows(rows).map((row) => [
       row.full_name, row.department_name, fmt(row.starts_at), fmt(row.ends_at),
     ]));
   },
@@ -381,9 +394,19 @@ const views = {
   },
   async audit() {
     const rows = await api("/api/audit");
-    return tablePanel("Журнал аудита", ["Когда", "Кто", "Объект", "Действие"], rows.slice(0, pageSize()).map((row) => [
-      fmt(row.happened_at), row.login || "система", `${row.entity} #${row.entity_id ?? ""}`, row.action,
-    ]));
+    const wrap = document.createElement("div");
+    const tools = document.createElement("div");
+    tools.className = "row";
+    const exp = document.createElement("button");
+    exp.type = "button";
+    exp.dataset.export = "1";
+    exp.textContent = labelOf("Экспорт CSV");
+    exp.addEventListener("click", () => { window.location = "/api/audit.csv"; });
+    tools.append(exp);
+    wrap.append(tools, tablePanel(labelOf("Журнал аудита"), [labelOf("Когда"), labelOf("Кто"), labelOf("Объект"), labelOf("Действие"), "IP"], rows.map((row) => [
+      fmt(row.happened_at), row.login || labelOf("система"), `${row.entity} #${row.entity_id ?? ""}`, row.action, row.client_ip || "—",
+    ])));
+    return wrap;
   },
   async backup() {
     const panelNode = document.createElement("section");
@@ -396,6 +419,118 @@ const views = {
     return panelNode;
   },
 };
+
+const en = {
+  "Койки": "Beds",
+  "Запись": "Booking",
+  "Пациенты": "Patients",
+  "Пребывания": "Stays",
+  "Приемы": "Visits",
+  "Сводка": "Summary",
+  "Смены": "Shifts",
+  "Мои данные": "My data",
+  "Пользователи": "Users",
+  "Журнал": "Audit",
+  "Копии": "Backups",
+  "Экспорт CSV": "Export CSV",
+  "Экспорт PNG": "Export PNG",
+  "Управленческий отчет: загрузка коек": "Management report: bed load",
+  "Управленческий отчет: открытые пребывания": "Management report: open stays",
+  "Управленческий отчет: роды за период": "Management report: births",
+  "Операционный отчет: койки по статусам": "Operational report: beds by status",
+  "Операционный отчет: смены": "Operational report: shifts",
+  "Свободные койки зеленые, занятые терракотовые.": "Free beds are green, occupied beds are clay.",
+  "Цифры": "Figures",
+  "Отделение": "Department",
+  "Свободно": "Free",
+  "Занято": "Occupied",
+  "Открытые": "Open stays",
+  "Роды за период": "Births",
+  "Сотрудник": "Staff",
+  "Начало": "Start",
+  "Конец": "End",
+  "Журнал аудита": "Audit log",
+  "Когда": "When",
+  "Кто": "Who",
+  "Объект": "Object",
+  "Действие": "Action",
+  "система": "system",
+  "Назад": "Back",
+  "Дальше": "Next",
+};
+
+function labelOf(text) {
+  if (state.settings.lang !== "en") return text;
+  return en[text] || text;
+}
+
+function pieChart(title, counts) {
+  const section = document.createElement("section");
+  section.className = "panel";
+  const heading = document.createElement("h2");
+  heading.textContent = title;
+  const total = counts.reduce((sum, row) => sum + Number(row.total), 0) || 1;
+  const colors = { free: "#2f5a46", occupied: "#b85a32", sanitation: "#d7c39a" };
+  let cursor = 0;
+  const stops = counts.map((row) => {
+    const start = cursor;
+    cursor += (Number(row.total) / total) * 100;
+    return `${colors[row.status] || "#5d675d"} ${start}% ${cursor}%`;
+  });
+  const pie = document.createElement("div");
+  pie.className = "pie";
+  pie.style.background = stops.length ? `conic-gradient(${stops.join(",")})` : "#ddd4c3";
+  const list = document.createElement("ul");
+  for (const row of counts) {
+    const item = document.createElement("li");
+    item.textContent = `${statusText(row.status)}: ${row.total}`;
+    list.append(item);
+  }
+  section.append(heading, pie, list);
+  return section;
+}
+
+function downloadReportPng(rows, counts, fromValue, toValue) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 960;
+  canvas.height = 720;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#f6f1e6";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#1f3a2e";
+  ctx.font = "22px Georgia";
+  ctx.fillText(`Заря, ${fromValue} — ${toValue}`, 32, 42);
+  const maxBeds = Math.max(1, ...rows.map((row) => Number(row.free_beds) + Number(row.occupied_beds)));
+  rows.forEach((row, index) => {
+    const y = 80 + index * 28;
+    ctx.font = "14px Georgia";
+    ctx.fillStyle = "#1c241c";
+    ctx.fillText(row.department_name, 32, y);
+    const free = (Number(row.free_beds) / maxBeds) * 280;
+    const busy = (Number(row.occupied_beds) / maxBeds) * 280;
+    ctx.fillStyle = "#2f5a46";
+    ctx.fillRect(320, y - 12, free, 14);
+    ctx.fillStyle = "#b85a32";
+    ctx.fillRect(320 + free, y - 12, busy, 14);
+  });
+  const total = counts.reduce((sum, row) => sum + Number(row.total), 0) || 1;
+  const colors = { free: "#2f5a46", occupied: "#b85a32", sanitation: "#d7c39a" };
+  let angle = -Math.PI / 2;
+  counts.forEach((row) => {
+    const next = angle + (Number(row.total) / total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(760, 220);
+    ctx.arc(760, 220, 80, angle, next);
+    ctx.closePath();
+    ctx.fillStyle = colors[row.status] || "#5d675d";
+    ctx.fill();
+    angle = next;
+  });
+  const link = document.createElement("a");
+  link.href = canvas.toDataURL("image/png");
+  link.download = `zarya-${fromValue}-${toValue}.png`;
+  link.click();
+}
 
 function stayActions(stays) {
   if (!stays.length || state.user.role !== "reception") return null;
@@ -415,10 +550,14 @@ function tablePanel(title, headers, rows, extra) {
   section.className = "panel";
   const heading = document.createElement("h2");
   heading.textContent = title;
+  const size = pageSize();
+  const pages = Math.max(1, Math.ceil(rows.length / size));
+  const page = Math.min(state.page, pages - 1);
+  const view = rows.slice(page * size, page * size + size);
   const table = document.createElement("table");
   table.innerHTML = `<thead><tr>${headers.map((header) => `<th>${header}</th>`).join("")}</tr></thead>`;
   const body = document.createElement("tbody");
-  for (const row of rows) {
+  for (const row of view) {
     const tr = document.createElement("tr");
     for (const cell of row) {
       const td = document.createElement("td");
@@ -429,6 +568,24 @@ function tablePanel(title, headers, rows, extra) {
   }
   table.append(body);
   section.append(heading, table);
+  if (pages > 1) {
+    const nav = document.createElement("div");
+    nav.className = "row";
+    const prev = document.createElement("button");
+    prev.type = "button";
+    prev.textContent = labelOf("Назад");
+    prev.disabled = page === 0;
+    prev.addEventListener("click", () => { state.page = page - 1; render(); });
+    const next = document.createElement("button");
+    next.type = "button";
+    next.textContent = labelOf("Дальше");
+    next.disabled = page >= pages - 1;
+    next.addEventListener("click", () => { state.page = page + 1; render(); });
+    const mark = document.createElement("span");
+    mark.textContent = `${page + 1} / ${pages}`;
+    nav.append(prev, mark, next);
+    section.append(nav);
+  }
   if (extra) section.append(extra);
   return section;
 }
