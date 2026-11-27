@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заря — организация роддома</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%231f3a2e' width='32' height='32' rx='6'/%3E%3Cpath fill='%23f3e6c8' d='M16 6l2.2 6.2H25l-5.2 3.8 2 6.2L16 18.6 10.2 22l2-6.2L7 12.2h6.8z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="login" class="login">
+    <form id="login-form" class="card login-card">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div>
+          <p class="eyebrow">Родильный дом</p>
+          <h1>Заря</h1>
+        </div>
+      </div>
+      <p class="lead">Учет записи, палат и родов. Пять ролей, у каждой свой вход.</p>
+      <label>Логин <input name="login" autocomplete="username" required></label>
+      <label>Пароль <input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="error" hidden></p>
+      <button type="submit">Войти</button>
+      <p class="hint">Учебные входы, пароль у всех один: Zarya-2026. Ресепшн belova, врач smirnova, зав. отделения orlova, пациент morozova, админ БД admin.</p>
+    </form>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div>
+          <p class="eyebrow">Родильный дом</p>
+          <strong>Заря</strong>
+        </div>
+      </div>
+      <label class="search">Поиск
+        <input id="search" type="search" placeholder="Фамилия, отделение, койка">
+      </label>
+      <div class="who">
+        <span id="who"></span>
+        <button type="button" id="open-settings" class="ghost">Настройки</button>
+        <button type="button" id="logout" class="ghost">Выйти</button>
+      </div>
+    </header>
+    <nav id="nav" class="nav"></nav>
+    <main id="main"></main>
+  </div>
+
+  <dialog id="help">
+    <form method="dialog">
+      <h2>Клавиши</h2>
+      <ul>
+        <li><kbd>Ctrl</kbd>+<kbd>K</kbd> или <kbd>/</kbd> — поиск</li>
+        <li><kbd>?</kbd> — эта справка</li>
+        <li><kbd>Ctrl</kbd>+<kbd>E</kbd> — экспорт CSV</li>
+        <li><kbd>Ctrl</kbd>+<kbd>U</kbd> — импорт пациентов</li>
+        <li><kbd>Ctrl</kbd>+<kbd>N</kbd> — создать пользователя</li>
+        <li><kbd>Esc</kbd> — закрыть окно</li>
+        <li><kbd>Alt</kbd>+<kbd>1</kbd> — первая вкладка</li>
+        <li><kbd>Alt</kbd>+<kbd>2</kbd> — вторая вкладка</li>
+      </ul>
+      <button value="close">Закрыть</button>
+    </form>
+  </dialog>
+
+  <dialog id="settings">
+    <form id="settings-form" method="dialog">
+      <h2>Настройки</h2>
+      <label>Тема
+        <select name="theme"><option value="light">Светлая</option><option value="dark">Темная</option></select>
+      </label>
+      <label>Дата
+        <select name="date_format"><option value="DD.MM.YYYY">ДД.ММ.ГГГГ</option><option value="YYYY-MM-DD">ГГГГ-ММ-ДД</option></select>
+      </label>
+      <label>Строк на экране
+        <select name="page_size"><option>10</option><option>20</option><option>50</option></select>
+      </label>
+      <label>Сохраненный фильтр <input name="saved_filter" maxlength="80"></label>
+      <div class="row">
+        <button value="save">Сохранить</button>
+        <button value="close" class="ghost">Закрыть</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

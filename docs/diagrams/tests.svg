@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300">
+  <rect width="720" height="300" fill="#f6f1e6"/>
+  <g font-family="Georgia, serif" font-size="15" fill="#1c241c">
+    <polygon points="360,30 620,250 100,250" fill="#fffdf8" stroke="#1f3a2e"/>
+    <text x="360" y="110" text-anchor="middle">03@C7:0: 40 A2>4>:</text>
+    <text x="360" y="160" text-anchor="middle">>AAB0=>2;5=85 40<?0</text>
+    <text x="360" y="200" text-anchor="middle">E>4, @>;8, CSV, <0A:8@>20=85</text>
+    <text x="360" y="230" text-anchor="middle">2B>B5AB API, node --test</text>
+  </g>
+</svg>

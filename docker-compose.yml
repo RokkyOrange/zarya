@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: zarya-pg
+    environment:
+      POSTGRES_DB: zarya
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"

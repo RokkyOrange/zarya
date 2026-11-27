@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="160" viewBox="0 0 920 160">
+  <rect width="920" height="160" fill="#f6f1e6"/>
+  <g font-family="Georgia, serif" font-size="14" fill="#1c241c" text-anchor="middle">
+    <rect x="20" y="50" width="140" height="50" rx="8" fill="#fffdf8" stroke="#1f3a2e"/>
+    <text x="90" y="80">0?8AL</text>
+    <rect x="190" y="50" width="140" height="50" rx="8" fill="#fffdf8" stroke="#1f3a2e"/>
+    <text x="260" y="80">>A?8B0;870F8O</text>
+    <rect x="360" y="50" width="120" height="50" rx="8" fill="#fffdf8" stroke="#1f3a2e"/>
+    <text x="420" y="80">5@52>4</text>
+    <rect x="510" y="50" width="110" height="50" rx="8" fill="#fffdf8" stroke="#1f3a2e"/>
+    <text x="565" y="80"> >4K</text>
+    <rect x="650" y="50" width="110" height="50" rx="8" fill="#fffdf8" stroke="#1f3a2e"/>
+    <text x="705" y="80">K?8A:0</text>
+    <rect x="790" y="50" width="110" height="50" rx="8" fill="#fffdf8" stroke="#b85a32"/>
+    <text x="845" y="80">#1>@:0</text>
+  </g>
+  <g stroke="#1f3a2e" fill="none">
+    <path d="M160 75 H190"/>
+    <path d="M330 75 H360"/>
+    <path d="M480 75 H510"/>
+    <path d="M620 75 H650"/>
+    <path d="M760 75 H790"/>
+  </g>
+</svg>

@@ -1,0 +1,69 @@
+openapi: 3.0.3
+info:
+  title: Заря
+  version: 1.0.0
+  description: Сайт организации деятельности родильного дома. Пять ролей.
+servers:
+  - url: http://127.0.0.1:3000
+paths:
+  /api/login:
+    post:
+      summary: Вход по логину и паролю
+      responses:
+        "200":
+          description: Сессия в cookie zarya_sid
+        "401":
+          description: Неверная пара
+  /api/patients:
+    get:
+      summary: Карты, которые видит текущая роль
+      responses:
+        "200":
+          description: Список
+        "403":
+          description: Роль не допущена
+  /api/appointments/book:
+    post:
+      summary: Занять слот
+      responses:
+        "200":
+          description: Запись создана
+  /api/stays/admit:
+    post:
+      summary: Госпитализация, только ресепшн
+  /api/stays/transfer:
+    post:
+      summary: Перевод, только врач
+  /api/stays/discharge:
+    post:
+      summary: Выписка, только ресепшн
+  /api/births:
+    post:
+      summary: Роды и новорожденный одной операцией
+  /api/summary:
+    get:
+      summary: Сводка за период, только зав. отделения
+      parameters:
+        - in: query
+          name: from
+          schema: { type: string, format: date }
+        - in: query
+          name: to
+          schema: { type: string, format: date }
+  /api/users:
+    post:
+      summary: Новая учетная запись, только админ БД
+  /api/patients/{id}:
+    patch:
+      summary: Правка телефона, срока, группы крови и аллергии. Только ресепшн
+    delete:
+      summary: Удаление карты без записей и госпитализаций. Только ресепшн
+  /api/appointments/cancel:
+    post:
+      summary: Отмена занятой записи. Ресепшн или пациент своей записи
+  /api/backup:
+    post:
+      summary: Дамп и запись в учет копий
+  /api/audit:
+    get:
+      summary: Журнал аудита

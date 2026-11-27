@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+  <rect width="1100" height="720" fill="#ffffff"/>
+  <style>
+    .e { fill:#f7f4ea; stroke:#1f3a2e; stroke-width:1.4; }
+    .t { font-family: "Times New Roman", Times, serif; font-size: 14px; fill:#1a1a1a; }
+    .s { font-family: "Times New Roman", Times, serif; font-size: 12px; fill:#333; }
+  </style>
+  <text x="40" y="32" class="t"> >48;L=K9 4>< «0@O». >38G5A:0O <>45;L. 1:1  42>9=0O ;8=8O, 1:M  ;8=8O, M:M  @><1.</text>
+
+  <rect class="e" x="40" y="60" width="150" height="36"/><text class="t" x="78" y="83">roles</text>
+  <rect class="e" x="250" y="60" width="150" height="36"/><text class="t" x="295" y="83">users</text>
+  <rect class="e" x="470" y="50" width="160" height="36"/><text class="t" x="520" y="73">staff</text>
+  <rect class="e" x="470" y="120" width="160" height="36"/><text class="t" x="508" y="143">patients</text>
+  <rect class="e" x="720" y="50" width="180" height="36"/><text class="t" x="748" y="73">departments</text>
+  <rect class="e" x="700" y="140" width="210" height="36"/><text class="t" x="730" y="163">staff_departments</text>
+
+  <rect class="e" x="40" y="230" width="150" height="36"/><text class="t" x="82" y="253">wards</text>
+  <rect class="e" x="250" y="230" width="150" height="36"/><text class="t" x="300" y="253">beds</text>
+  <rect class="e" x="470" y="230" width="160" height="36"/><text class="t" x="515" y="253">rooms</text>
+  <rect class="e" x="700" y="230" width="180" height="36"/><text class="t" x="755" y="253">shifts</text>
+
+  <rect class="e" x="40" y="390" width="190" height="36"/><text class="t" x="78" y="413">appointments</text>
+  <rect class="e" x="300" y="390" width="210" height="36"/><text class="t" x="338" y="413">hospitalizations</text>
+  <rect class="e" x="580" y="390" width="150" height="36"/><text class="t" x="625" y="413">births</text>
+  <rect class="e" x="800" y="390" width="160" height="36"/><text class="t" x="838" y="413">newborns</text>
+
+  <rect class="e" x="40" y="560" width="170" height="36"/><text class="t" x="80" y="583">audit_log</text>
+  <rect class="e" x="280" y="560" width="190" height="36"/><text class="t" x="310" y="583">backup_records</text>
+
+  <line x1="190" y1="78" x2="250" y2="78" stroke="#1f3a2e" stroke-width="1.4"/>
+  <line x1="190" y1="74" x2="250" y2="74" stroke="#1f3a2e" stroke-width="1.4"/>
+  <text class="s" x="200" y="68">1:M</text>
+
+  <line x1="400" y1="70" x2="470" y2="68" stroke="#1f3a2e" stroke-width="1.4"/>
+  <line x1="400" y1="74" x2="470" y2="72" stroke="#1f3a2e" stroke-width="1.4"/>
+  <text class="s" x="408" y="60">1:1</text>
+
+  <line x1="400" y1="90" x2="470" y2="130" stroke="#1f3a2e" stroke-width="1.4"/>
+  <line x1="400" y1="96" x2="470" y2="136" stroke="#1f3a2e" stroke-width="1.4"/>
+  <text class="s" x="410" y="118">1:1</text>
+
+  <line x1="630" y1="68" x2="720" y2="68" stroke="#1f3a2e" stroke-width="1.4"/>
+  <text class="s" x="650" y="60">M:M</text>
+  <line x1="630" y1="86" x2="760" y2="140" stroke="#1f3a2e"/>
+  <line x1="810" y1="86" x2="800" y2="140" stroke="#1f3a2e"/>
+
+  <line x1="810" y1="86" x2="115" y2="230" stroke="#1f3a2e"/>
+  <text class="s" x="430" y="160">1:M >B45;5=8O ’ ?0;0BK, :018=5BK</text>
+  <line x1="190" y1="248" x2="250" y2="248" stroke="#1f3a2e"/>
+  <text class="s" x="198" y="242">1:M</text>
+
+  <line x1="400" y1="408" x2="470" y2="156" stroke="#1f3a2e"/>
+  <line x1="135" y1="390" x2="320" y2="156" stroke="#1f3a2e"/>
+  <line x1="510" y1="408" x2="580" y2="408" stroke="#1f3a2e" stroke-width="1.4"/>
+  <line x1="510" y1="412" x2="580" y2="412" stroke="#1f3a2e" stroke-width="1.4"/>
+  <text class="s" x="520" y="400">1:1</text>
+  <line x1="730" y1="408" x2="800" y2="408" stroke="#1f3a2e"/>
+  <text class="s" x="748" y="400">1:M</text>
+
+  <text class="s" x="40" y="700">4<8=  2848B users, audit_log 8 backup_records. 0@BK ?0F85=B>2 5<C =5 2K40NBAO.</text>
+</svg>

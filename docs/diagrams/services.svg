@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="240" viewBox="0 0 860 240">
+  <rect width="860" height="240" fill="#f6f1e6"/>
+  <g font-family="Georgia, serif" font-size="15" fill="#1c241c">
+    <rect x="30" y="40" width="180" height="150" rx="8" fill="#fffdf8" stroke="#1f3a2e"/>
+    <text x="120" y="80" text-anchor="middle">!5AA8O</text>
+    <text x="120" y="110" text-anchor="middle" font-size="13">cookie</text>
+    <text x="120" y="135" text-anchor="middle" font-size="13">@>;L</text>
+    <text x="120" y="160" text-anchor="middle" font-size="13">=0AB@>9:8</text>
+    <rect x="250" y="40" width="200" height="150" rx="8" fill="#fffdf8" stroke="#1f3a2e"/>
+    <text x="350" y="80" text-anchor="middle">0@H@CBK API</text>
+    <text x="350" y="115" text-anchor="middle" font-size="13">:0@BK, :>9:8, 70?8AL</text>
+    <text x="350" y="140" text-anchor="middle" font-size="13">A2>4:0, ?>;L7>20B5;8</text>
+    <rect x="490" y="40" width="160" height="150" rx="8" fill="#fffdf8" stroke="#b85a32"/>
+    <text x="570" y="90" text-anchor="middle">!5@28A :>?89</text>
+    <text x="570" y="120" text-anchor="middle" font-size="13">pg_dump</text>
+    <rect x="680" y="40" width="150" height="150" rx="8" fill="#fffdf8" stroke="#1f3a2e"/>
+    <text x="755" y="90" text-anchor="middle">$C=:F88 SQL</text>
+    <text x="755" y="120" text-anchor="middle" font-size="13">?@>25@:0 @>;8</text>
+    <text x="755" y="145" text-anchor="middle" font-size="13">B@0=70:F8O</text>
+  </g>
+</svg>
